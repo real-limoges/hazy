@@ -1,0 +1,11 @@
+# Weekly pull requests that keep the pinned action SHAs current.
+# Dependabot has no cabal ecosystem; the weekly CI run catches Hackage drift.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

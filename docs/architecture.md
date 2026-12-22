@@ -75,13 +75,16 @@ Fuzzy C-Means clustering. The public surface is small:
 - `FCMConfig { fcmClusters, fcmFuzziness, fcmEpsilon, fcmMaxIter }`
 - `FCMResult { fcmCenters, fcmMembership, fcmIterations }`
 - `defaultConfig :: Int -> FCMConfig` — fuzziness 2.0, epsilon 1e-5, 100-iteration cap.
-- `fcm :: FCMConfig -> Vector (Vector Double) -> FCMResult`
+- `FCMError`: one constructor per refusal (no points, empty or ragged points, a non-finite coordinate, a non-positive cluster count, more clusters than points, fuzziness not finite and above 1, a non-positive epsilon, a non-positive iteration cap).
+- `fcm :: FCMConfig -> Vector (Vector Double) -> Either FCMError FCMResult`
 
 `fcm` is **deterministic**: initial membership is seeded by a fixed sinusoidal pattern (no RNG, no IO). This makes results reproducible across runs and easy to test.
 
 ### `Hazy.Algorithms.FCM.Internal`
 
-Internal numerical kernels: `initMembership`, `updateCenters`, `updateMembership`, `distance`, `converged`, `iterateFCM`. Marked `other-modules` so they are not part of the public API.
+`validate` is the only way to build a `Problem`, the checked input that `iterateFCM` and the numerical kernels (`updateCenters`, `updateMembership`, `converged`) take.
+It scales coordinates by a power of two into [-1, 1] so large finite inputs cannot overflow; `iterateFCM` scales the centers back.
+Marked `other-modules` so they are not part of the public API.
 
 ## Design Principles
 
