@@ -12,7 +12,10 @@ maintainer:         b.real.limoges@gmail.com
 build-type:         Simple
 
 common warnings
-    ghc-options: -Wall -O2
+    ghc-options:
+        -Wall -Wcompat -Widentities -Wincomplete-record-updates
+        -Wincomplete-uni-patterns -Wpartial-fields -Wredundant-constraints
+        -Wmissing-home-modules -Wunused-packages -Werror -O2
     default-extensions: OverloadedStrings
 
 library
@@ -49,6 +52,7 @@ test-suite hazy-test
     hs-source-dirs:   test
     main-is:          Spec.hs
     other-modules:
+        SpecHook
         Hazy.Core.TypesSpec
         Hazy.Core.TNormSpec
         Hazy.Core.OperatorsSpec

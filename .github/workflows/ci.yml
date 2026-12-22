@@ -1,20 +1,73 @@
 name: CI
 
+# Every job runs a recipe from the justfile, so the commands live there and
+# the pre-push hook runs the same ones.
+#
+# The weekly run catches what changes without a commit: new Hackage releases
+# inside the version bounds, a new GHC point release, a runner image update.
 on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1" # Mondays, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older run; runs on main finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      FOURMOLU_VERSION: 0.21.1.0
+      FOURMOLU_SHA256: 8760ac5ab3f266b1f4087fffb76df5ce266c5f8486ee7c573b8efb18700501dd
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install fourmolu
+        run: |
+          curl -fsSL -o fourmolu.zip "https://github.com/fourmolu/fourmolu/releases/download/v${FOURMOLU_VERSION}/fourmolu-${FOURMOLU_VERSION}-linux-x86_64.zip"
+          echo "${FOURMOLU_SHA256}  fourmolu.zip" | sha256sum --check
+          unzip -q fourmolu.zip -d "$RUNNER_TEMP/fourmolu"
+          rm fourmolu.zip
+          chmod +x "$RUNNER_TEMP/fourmolu/fourmolu"
+          echo "$RUNNER_TEMP/fourmolu" >> "$GITHUB_PATH"
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: just
+      - run: just lint
 
-      - name: Build Docker image
-        run: docker build -t hazy .
-
-      - name: Run tests
-        run: docker run --rm hazy cabal test all
+  test:
+    name: Build and Test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # The build runs on Debian (the official GHC image), not the Ubuntu runner.
+    container: haskell:9.14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cabal update
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cabal/store
+            ~/.local/state/cabal/store
+            dist-newstyle
+          key: cabal-ghc-9.14-${{ hashFiles('hazy.cabal') }}-${{ github.run_id }}
+          restore-keys: |
+            cabal-ghc-9.14-${{ hashFiles('hazy.cabal') }}-
+            cabal-ghc-9.14-
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: just
+      - run: just test

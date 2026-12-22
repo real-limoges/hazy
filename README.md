@@ -17,6 +17,12 @@ cabal build
 cabal test
 ```
 
+Turn on the pre-push hook once per clone; it runs `just pre-push`, the same checks CI runs:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Quick Start
 
 ```haskell
@@ -65,6 +71,8 @@ import Data.Vector qualified as V
 points = V.fromList [V.fromList [x, y] | (x, y) <- [(0,0), (0,1), (10,10), (10,11)]]
 
 result = fcm (defaultConfig 2) points
+-- Left FCMError when the input is unusable (no points, ragged or non-finite
+-- points, too many clusters, fuzziness not above 1, ...); otherwise Right FCMResult:
 -- fcmCenters     :: Vector (Vector Double)   — cluster centroids
 -- fcmMembership  :: Vector (Vector Degree)   — soft assignments per point
 -- fcmIterations  :: Int                      — iterations until convergence
@@ -94,7 +102,7 @@ Hazy                          -- Re-exports everything
 │   ├── Hazy.Inference.Types  -- LinguisticVar, FuzzyRule, FIS
 │   └── Hazy.Inference.Evaluate -- evaluate
 └── Hazy.Algorithms           -- Re-exports clustering algorithms
-    └── Hazy.Algorithms.FCM   -- FCMConfig, FCMResult, fcm, defaultConfig
+    └── Hazy.Algorithms.FCM   -- FCMConfig, FCMError, FCMResult, fcm, defaultConfig
 ```
 
 Mamdani, Sugeno, and `FCM.Internal` are internal modules — public access is through `evaluate` and `fcm`.
@@ -103,7 +111,7 @@ See [`docs/architecture.md`](docs/architecture.md) for the full design document.
 
 ### Key Design Decisions
 
-- **Purity**: `evaluate :: FIS -> Map Text Double -> Map Text Double` and `fcm :: FCMConfig -> Vector (Vector Double) -> FCMResult` are both pure — no IO, no state, no randomness.
+- **Purity**: `evaluate :: FIS -> Map Text Double -> Map Text Double` and `fcm :: FCMConfig -> Vector (Vector Double) -> Either FCMError FCMResult` are both pure — no IO, no state, no randomness.
 - **Membership functions are just functions**: `type MembershipFn = Double -> Degree`. No wrapper types.
 - **Extensible aggregation**: T-norms/S-norms use typeclasses (`TNorm`, `SNorm`), so users can define their own.
 - **Extensible defuzzification**: The `Custom` constructor accepts any `[(FuzzySet, Degree)] -> Double`.
