@@ -37,7 +37,7 @@ jobs:
         run: |
           curl -fsSL -o fourmolu.zip "https://github.com/fourmolu/fourmolu/releases/download/v${FOURMOLU_VERSION}/fourmolu-${FOURMOLU_VERSION}-linux-x86_64.zip"
           echo "${FOURMOLU_SHA256}  fourmolu.zip" | sha256sum --check
-          unzip -q fourmolu.zip -d "$RUNNER_TEMP/fourmolu"
+          unzip -q -j fourmolu.zip -d "$RUNNER_TEMP/fourmolu"
           rm fourmolu.zip
           chmod +x "$RUNNER_TEMP/fourmolu/fourmolu"
           echo "$RUNNER_TEMP/fourmolu" >> "$GITHUB_PATH"
