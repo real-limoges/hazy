@@ -41,7 +41,7 @@ jobs:
           rm fourmolu.zip
           chmod +x "$RUNNER_TEMP/fourmolu/fourmolu"
           echo "$RUNNER_TEMP/fourmolu" >> "$GITHUB_PATH"
-      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
         with:
           tool: just
       - run: just lint
@@ -69,7 +69,7 @@ jobs:
           restore-keys: |
             cabal-ghc-9.14-${{ hashFiles('hazy.cabal') }}-
             cabal-ghc-9.14-
-      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
         with:
           tool: just
       - run: just test
