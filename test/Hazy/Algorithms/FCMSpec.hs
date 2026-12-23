@@ -32,6 +32,13 @@ validInput = do
     xs <- vectorOf n (vectorOf dims (frequency [(3, choose (-100, 100)), (1, elements [-1, 0, 1])]))
     pure (c, m, points xs)
 
+-- | J_m: the sum over points and clusters of u^m times squared distance.
+objective :: Double -> Vector (Vector Double) -> FCMResult -> Double
+objective m xs r = V.sum (V.zipWith pointCost xs (fcmMembership r))
+  where
+    pointCost x row = V.sum (V.zipWith (\u c -> u ** m * squaredDistance x c) row (fcmCenters r))
+    squaredDistance a b = V.sum (V.zipWith (\p q -> (p - q) * (p - q)) a b)
+
 allFinite :: FCMResult -> Bool
 allFinite r = all finiteRow (fcmCenters r) && all finiteRow (fcmMembership r)
   where
@@ -86,6 +93,15 @@ spec = describe "Hazy.Algorithms.FCM" $ do
                 let r = runFCM (defaultConfig c){fcmFuzziness = m} xs
                  in counterexample (show (fcmMembership r)) $
                         all (\row -> abs (V.sum row - 1.0) < 1e-9) (fcmMembership r)
+
+        prop "the objective never increases from one iteration to the next" $
+            forAll validInput $ \(c, m, xs) ->
+                -- Capping the iteration count at 1, 2, ... exposes each
+                -- successive state of the alternating optimization.
+                let costs = [objective m xs (runFCM (defaultConfig c){fcmFuzziness = m, fcmMaxIter = k} xs) | k <- [1 .. 30]]
+                    tolerance = 1e-9 * maximum costs
+                 in counterexample (show costs) $
+                        and (zipWith (\earlier later -> later <= earlier + tolerance) costs (drop 1 costs))
 
     describe "coincident centers" $
         it "splits a point on two coincident centers evenly" $ do
