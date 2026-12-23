@@ -106,6 +106,6 @@ Marked `other-modules` so they are not part of the public API.
 
 - GHC2024 language standard.
 - `-Wall -O2` enabled globally via the `common warnings` stanza in `hazy.cabal`.
-- `base >=4.21 && <4.23`.
+- `base >=4.22 && <4.23`.
 - `cabal-version: 3.14`.
 - Dependencies: `text`, `containers` (`Data.Map.Strict` for variable maps), `vector` (FCM kernels). Tests additionally use `hspec` and `QuickCheck`.

@@ -38,7 +38,7 @@ library
         Hazy.Inference.Sugeno
         Hazy.Algorithms.FCM.Internal
     build-depends:
-        base >=4.21 && <4.23,
+        base >=4.22 && <4.23,
         text,
         containers,
         vector
@@ -64,7 +64,7 @@ test-suite hazy-test
         Hazy.Inference.TypesSpec
         Hazy.Algorithms.FCMSpec
     build-depends:
-        base >=4.21 && <4.23,
+        base >=4.22 && <4.23,
         hazy,
         hspec,
         QuickCheck,

@@ -10,7 +10,7 @@ A **fuzzy logic library** — membership functions, fuzzy operators, t-norms/s-n
 
 ## Building
 
-Requires GHC 9.12+ and Cabal 3.14+.
+Requires GHC 9.14+ and Cabal 3.14+.
 
 ```bash
 cabal build
